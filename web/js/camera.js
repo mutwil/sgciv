@@ -17,7 +17,7 @@ export class Camera {
     this.w = 1;
     this.h = 1;
     this.minScale = 0.05;
-    this.maxScale = 6;
+    this.maxScale = 400;
     this.zoomTarget = null; // {scale, sx, sy}: eased wheel/keyboard zoom around a screen anchor
     this.flight = null; // {path, x1, y1, s1, t, ms}
     this.pan = { x: 0, y: 0 }; // keyboard panning, screen px per second
@@ -37,7 +37,7 @@ export class Camera {
     this.scale = s;
     this.fitScale = s;
     this.minScale = s * 0.6;
-    this.maxScale = Math.max(6, s * 28);
+    this.maxScale = Math.max(280, s * 16);
     this.x = (x0 + x1) / 2;
     this.y = (y0 + y1) / 2;
     this.stop();

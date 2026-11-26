@@ -1,4 +1,4 @@
-import { Camera } from "./camera.js";
+import { Camera } from "./camera.js?v=3";
 import { prepareWorld, applyLens, stateIndex } from "./world.js";
 import * as mapRender from "./render/map.js";
 import { drawBanners } from "./render/banners.js";
@@ -317,18 +317,18 @@ async function main() {
     return s > 0 && Number.isFinite(s) ? s : cam.scale || 1;
   };
   const fitScale = () => fitIn(visibleArea(false, false));
-  // The furthest zoom-out allowed: a bit beyond the home view, and always far enough that the whole country fits
-  // beside open docks (an advisor dashboard at 1024 px leaves only ~560 px of map).
+  // The furthest zoom-out & zoom-in allowed (scaled to Singapore's 77×58 km map so maxScale never clamps Home zoom!).
   function updateMinScale(fs = fitScale()) {
-    const base = fs * (isPortraitPhone() ? 0.9 : 0.6);
+    const base = fs * (isPortraitPhone() ? 0.85 : 0.68);
     const d = dockState();
     const docked = d.open ? fitIn(visibleArea(false, d), 0.08) * 0.9 : Infinity;
     cam.minScale = Math.min(base, docked);
+    cam.maxScale = Math.max(280, fs * 16);
   }
   // Centre and scale of the home view: frame Singapore with generous room for Johor & Batam Carta Marina neighbours.
   function homeView() {
     const fs = fitScale();
-    const s = isPortraitPhone() ? fs * PORTRAIT_ZOOM : fs * 0.72;
+    const s = isPortraitPhone() ? fs * PORTRAIT_ZOOM : fs * 0.76;
     const a = visibleArea(false, false);
     const cx = (landBox.x0 + landBox.x1) / 2, cy = (landBox.y0 + landBox.y1) / 2;
     // Put the land's centre in the middle of the visible area, not of the whole canvas.
