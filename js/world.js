@@ -420,7 +420,9 @@ export function stateOutline(w, s) {
   const { grid } = w;
   const owner = w.raw.owner;
   // Boundary edges, each running clockwise around its cell (corner d → d + 1), so they chain head to tail.
-  const key = (x, y) => `${Math.round(x * 20)},${Math.round(y * 20)}`;
+  // Exact integer hex-corner coordinates (every pointy-top vertex lies on an exact multiple of W/2 and R/2).
+  const invX = 2 / grid.W, invY = 2 / grid.R;
+  const key = (x, y) => `${Math.round(x * invX)},${Math.round(y * invY)}`;
   const from = new Map();
   const edges = [];
   for (let i = 0; i < grid.size; i++) {

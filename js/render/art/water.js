@@ -405,10 +405,14 @@ function shoreGeom(w) {
   const wMask = new Uint8Array(n); // water cell: bit d = land neighbour in direction d
   const lMask = new Uint8Array(n); // land cell: bit d = water neighbour in direction d
   const ex0 = [], ey0 = [], ex1 = [], ey1 = [], eAttr = [];
-  const out = new Map(); // vertex key → the edge leaving it
-  const key = (x, y) => `${Math.round(x * 16)},${Math.round(y * 16)}`;
+  const out = new Map(); // vertex key → list of edge indices leaving it
+  const invX = 2 / grid.W, invY = 2 / R;
+  const key = (x, y) => `${Math.round(x * invX)},${Math.round(y * invY)}`;
   const addEdge = (ax, ay, bx, by, attr) => {
-    out.set(key(ax, ay), ex0.length);
+    const k = key(ax, ay);
+    let list = out.get(k);
+    if (!list) out.set(k, (list = []));
+    list.push(ex0.length);
     ex0.push(ax); ey0.push(ay); ex1.push(bx); ey1.push(by); eAttr.push(attr);
   };
   let xMin = Infinity, yMin = Infinity, xMax = -Infinity, yMax = -Infinity;
@@ -438,9 +442,11 @@ function shoreGeom(w) {
   for (let e0 = 0; e0 < ex0.length; e0++) {
     if (used[e0]) continue;
     const es = [];
-    for (let e = e0; e != null && !used[e]; e = out.get(key(ex1[e], ey1[e]))) {
+    for (let e = e0; e != null && !used[e]; ) {
       used[e] = 1;
       es.push(e);
+      const list = out.get(key(ex1[e], ey1[e]));
+      e = list ? list.find((idx) => !used[idx]) : undefined;
     }
     if (es.length < 3) continue;
     let xs = es.map((e) => (ex0[e] + ex1[e]) / 2), ys = es.map((e) => (ey0[e] + ey1[e]) / 2);
