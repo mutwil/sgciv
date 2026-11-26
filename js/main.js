@@ -325,10 +325,10 @@ async function main() {
     const docked = d.open ? fitIn(visibleArea(false, d), 0.08) * 0.9 : Infinity;
     cam.minScale = Math.min(base, docked);
   }
-  // Centre and scale of the home view.
+  // Centre and scale of the home view: frame Singapore with generous room for Johor & Batam Carta Marina neighbours.
   function homeView() {
     const fs = fitScale();
-    const s = isPortraitPhone() ? fs * PORTRAIT_ZOOM : fs;
+    const s = isPortraitPhone() ? fs * PORTRAIT_ZOOM : fs * 0.72;
     const a = visibleArea(false, false);
     const cx = (landBox.x0 + landBox.x1) / 2, cy = (landBox.y0 + landBox.y1) / 2;
     // Put the land's centre in the middle of the visible area, not of the whole canvas.
