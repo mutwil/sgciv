@@ -62,7 +62,7 @@ export function drawNeighborFolklore(ctx, vp, w, { Rpx, s, lens, cells } = {}) {
     if (vis(cx, cy, 8)) drawCompassRose(ctx, cx, cy, 20 * U);
   }
   {
-    const [sx, sy] = toXY(103.80, 1.150);
+    const [sx, sy] = toXY(103.80, 1.158);
     if (vis(sx, sy, 8)) {
       drawSeaSerpent(ctx, sx, sy, 1.05 * U);
       drawCartouche(ctx, sx, sy + 14 * U, "SINGAPORE STRAIT", "44.7M TEUs · Sea Serpent Lane", Rpx, s, 0.72);
@@ -112,7 +112,7 @@ export function drawNeighborFolklore(ctx, vp, w, { Rpx, s, lens, cells } = {}) {
   // 4. BATAM & BINTAN, INDONESIA (South of Singapore Strait!)
   // 4a. Komodo Sea Dragon over Batam!
   {
-    const [x, y] = toXY(104.015, 1.138);
+    const [x, y] = toXY(104.02, 1.148);
     if (vis(x, y, 10)) {
       drawKomodoDragon(ctx, x, y, 1.02 * U);
       drawCartouche(ctx, x, y + 19 * U, "HIC SVNT BATAM", "45-Min Ferry · Seafood & Cheap Spa", Rpx, s, 0.9);
@@ -120,7 +120,7 @@ export function drawNeighborFolklore(ctx, vp, w, { Rpx, s, lens, cells } = {}) {
   }
   // 4b. Weekend Resort Umbrella & Ferry off Bintan / East Riau!
   {
-    const [x, y] = toXY(104.105, 1.155);
+    const [x, y] = toXY(104.105, 1.162);
     if (vis(x, y, 8)) {
       drawResortFerry(ctx, x, y, 0.92 * U);
       drawCartouche(ctx, x, y + 16 * U, "BINTAN ESCAPE", "Kueh Lapis & Resorts", Rpx, s, 0.76);
