@@ -1,0 +1,9 @@
+# Raw and interim pipeline caches (re-fetchable via python3 -m pipeline run)
+data/raw/
+data/interim/
+
+# Python / OS artifacts
+__pycache__/
+*.py[cod]
+.DS_Store
+.pytest_cache/
