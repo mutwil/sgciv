@@ -23,19 +23,21 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
  * their kind (see sites.js drawWonder).
  */
 export const WONDER_MOTIF_BY_ID = {
-  // Denmark National Parks & Nature Monuments
-  "np-vadehavet": "coast", "np-thy": "coast", "nat-grenen": "coast", "nat-moens-klint": "coast",
-  "np-kongernes-nordsjaelland": "forest", "np-skjoldungernes-land": "forest", "np-mols-bjerge": "forest",
-  "nat-dyrehaven": "forest", "nat-himmelbjerget": "peak", "nat-almindingen": "forest",
-  // Denmark Research Universities
-  "uni-ku": "redhall", "uni-au": "redhall", "uni-dtu": "hall", "uni-sdu": "hall",
-  "uni-aau": "hall", "uni-cbs": "hall", "uni-ruc": "hall", "uni-itu": "spire",
-  // Denmark UNESCO & National Landmarks
-  "lm-storebaelt": "bridge", "lm-oresund": "bridge", "lm-stevns-klint": "coast",
-  "lm-kronborg": "brickhall", "lm-hammershus": "brickhall", "lm-roskilde-domkirke": "spire",
-  "lm-ribe": "spire", "lm-jelling": "mound", "lm-trelleborg": "mound", "lm-aggersborg": "mound",
-  "lm-christiansfeld": "quarter", "lm-tivoli": "arch", "lm-legoland": "quarter",
-  "lm-aros": "rotunda", "lm-louisiana": "rotunda",
+  // Singapore Nature Reserves & Parks
+  "np-botanic": "forest", "np-bukit-timah": "peak", "np-central-catchment": "forest",
+  "np-sungei-buloh": "coast", "np-east-coast": "coast", "nat-ubin": "coast",
+  "nat-southern-ridges": "bridge", "nat-jurong-lake": "forest",
+  // Singapore Southern Islands Scuba Diving & Coral Reef Sites
+  "dive-hantu": "coast", "dive-sisters": "coast", "dive-jong": "coast",
+  "dive-kusu": "coast", "dive-stjohns": "coast", "dive-semakau": "coast", "dive-satumu": "coast",
+  // Singapore Autonomous Universities
+  "uni-nus": "redhall", "uni-ntu": "hall", "uni-smu": "hall",
+  "uni-sutd": "spire", "uni-sit": "hall", "uni-suss": "hall",
+  // Singapore UNESCO & Iconic Landmarks
+  "lm-gardens-bay": "rotunda", "lm-mbs": "arch", "lm-jewel": "rotunda", "lm-merlion": "statue",
+  "lm-esplanade": "rotunda", "lm-gallery": "brickhall", "lm-mandai": "forest", "lm-sentosa": "coast",
+  "lm-laupasat": "quarter", "lm-maxwell": "quarter", "lm-sultan": "spire", "lm-mariamman": "spire",
+  "lm-thianhock": "quarter", "lm-raffles": "brickhall", "lm-hawpar": "statue",
 };
 const UNI_MOTIFS = ["hall", "redhall", "spire"];
 

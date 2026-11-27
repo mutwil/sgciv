@@ -469,6 +469,7 @@ export function drawProtected(ctx, sets, vp, o) {
 export const WONDER_KINDS = {
   natural: { name: "Natural wonder", ring: "#8fd07a", base: "#3f6a34", icon: "w-park" },
   coastal: { name: "Coastal wonder", ring: "#7cc8c4", base: "#2b5c62", icon: "w-park" },
+  diving: { name: "Scuba dive site", ring: "#58d1e0", base: "#1a5c6e", icon: "w-park" },
   recreation: { name: "Nature landmark", ring: "#a2d67a", base: "#476a32", icon: "w-park" },
   university: { name: "Great university", ring: "#8fb8ec", base: "#2c4a78", icon: "w-university" },
   landmark: { name: "Landmark", ring: "#ecc46a", base: "#6a4a1c", icon: "w-landmark" },
@@ -493,6 +494,7 @@ export const MOTIF_LABELS = {
 const FALLBACK = {
   natural: ["forest", "peak", "canyon"],
   coastal: ["coast", "coast", "bridge"],
+  diving: ["coast", "coast", "coast"],
   recreation: ["forest", "coast", "peak"],
   university: ["hall", "redhall", "spire"],
   landmark: ["obelisk", "memorial", "rotunda"],
