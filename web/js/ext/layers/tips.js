@@ -78,6 +78,10 @@ export const tips = {
       lines.push(`${esc(k)} · #${esc(x.rank)} by research spending`);
       if (mt.rd_usd != null) lines.push(`R&amp;D ${usd(mt.rd_usd)} (${esc(mt.year)})`);
       if (mt.enrollment != null) lines.push(`${int(mt.enrollment)} students (${esc(mt.enrollment_year)})`);
+    } else if (x.kind === "diving") {
+      lines.push(`🤿 Scuba dive site · Depth <b>${esc(mt.depth_m || "–")}</b> · ${esc(mt.level || "")}`);
+      if (mt.visibility) lines.push(`Visibility: ${esc(mt.visibility)} · 28–31°C`);
+      if (x.listed_as) lines.push(esc(x.listed_as));
     } else if (x.curated) {
       lines.push(`${esc(k)} · UNESCO / national heritage`);
       if (mt.visits != null) lines.push(`${num(mt.visits)} annual visits (${esc(mt.year)})`);

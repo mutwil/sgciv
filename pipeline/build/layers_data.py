@@ -461,21 +461,68 @@ def build() -> None:
             "county": geoid_of(pa), "cbsa": city_id_of(pa), "state": REGION_BY_FIPS[rfips]["abbr"], "curated": True, "listed_as": lm["listed_as"],
         })
 
+    dive_sites_out = []
+    for rk, ds in enumerate(sites.get("dive_sites", []), 1):
+        x, y = proj(ds["lon"], ds["lat"])
+        pa = ds["pa"]
+        rfips = PLANNING_AREAS[pa][0]
+        abbr = REGION_BY_FIPS[rfips]["abbr"]
+        # Keep offshore reef/island dive sites at their exact Southern Islands coordinates!
+        cell = grid.cell_at(x, y)
+        if cell < 0:
+            cell = nearest_land(grid, owner, x, y, reg_idx_by_fips[rfips])
+        wonders_list.append({
+            "id": ds["id"], "name": ds["name"], "short": ds["short"], "kind": "diving", "rule": "dive_site", "rank": rk,
+            "metrics": {"depth_m": ds["depth_m"], "max_depth": ds["max_depth"], "level": ds["level"], "visibility": ds["visibility"]},
+            "x": round(x, 1), "y": round(y, 1), "cell": cell, "cells": [cell],
+            "county": geoid_of(pa), "cbsa": city_id_of(pa), "state": abbr, "curated": True, "listed_as": ds["highlights"],
+        })
+        dive_sites_out.append({
+            "id": ds["id"], "name": ds["name"], "short": ds["short"], "depth_m": ds["depth_m"],
+            "max_depth": ds["max_depth"], "level": ds["level"], "visibility": ds["visibility"],
+            "highlights": ds["highlights"], "x": round(x, 1), "y": round(y, 1), "cell": cell, "state": abbr,
+        })
+
+    dive_centers_out = []
+    for dc in sites.get("dive_centers", []):
+        x, y = proj(dc["lon"], dc["lat"])
+        pa = dc["pa"]
+        rfips = PLANNING_AREAS[pa][0]
+        abbr = REGION_BY_FIPS[rfips]["abbr"]
+        cell = nearest_land(grid, owner, x, y, reg_idx_by_fips[rfips])
+        dive_centers_out.append({
+            "id": dc["id"], "name": dc["name"], "agency": dc["agency"], "base": dc["base"],
+            "focus": dc["focus"], "x": round(x, 1), "y": round(y, 1), "cell": cell, "state": abbr,
+        })
+
     write_web("wonders.json", {
         "version": 1,
-        "vintage": {"parks": "NParks Singapore (2024)", "universities": "MOE Autonomous Universities (2024)", "landmarks": "UNESCO & National Heritage Board"},
+        "vintage": {"parks": "NParks Singapore (2024)", "universities": "MOE Autonomous Universities (2024)", "landmarks": "UNESCO & National Heritage Board", "diving": "NParks Sisters' Islands Marine Park & SG Dive Operators"},
         "sources": ["sg_sites"],
         "rules": [
             {"id": "national_park", "kind": "natural", "kinds": ["natural", "recreation", "coastal", "monument"], "year": 2024,
              "text": "Singapore's UNESCO Botanic Gardens, Bukit Timah primary rainforest, Central Catchment, Sungei Buloh & East Coast Park."},
             {"id": "park_unit", "kind": "natural", "kinds": ["natural", "recreation", "coastal", "monument"], "year": 2024,
              "text": "Pulau Ubin / Chek Jawa, Southern Ridges & Jurong Lake Gardens."},
+            {"id": "dive_site", "kind": "diving", "curated": True,
+             "text": "Southern Islands scuba diving & coral reefs: Pulau Hantu (macro heaven), Sisters' Islands Marine Park, Pulau Jong, Kusu, St. John's/Lazarus, Semakau & Raffles Lighthouse."},
             {"id": "research_university", "kind": "university", "year": 2024,
              "text": "All 6 official Singapore Autonomous Universities (NUS, NTU, SMU, SUTD, SIT, SUSS), ranked by annual R&D expenditure (S$)."},
             {"id": "landmark", "kind": "landmark", "curated": True,
              "text": "Iconic architectural wonders (Gardens by the Bay, Marina Bay Sands, Jewel Changi), UNESCO Hawker Culture markets & National Monuments."},
         ],
-        "national": {"park_visits": sum(p["metrics"]["visits"] for p in sites["parks"]), "park_visits_year": 2024, "r1_universities": 6, "museum_visits": 9200000},
+        "national": {"park_visits": sum(p["metrics"]["visits"] for p in sites["parks"]), "park_visits_year": 2024, "r1_universities": 6, "museum_visits": 9200000, "dive_sites": len(dive_sites_out), "dive_centers": len(dive_centers_out)},
+        "diving": {
+            "conditions": {
+                "water_temp": "28–31°C",
+                "visibility": "2–5 m",
+                "visibility_note": "up to 8–10 m Apr–Jun; macro torch paradise",
+                "marinas": ["Marina at Keppel Bay", "Republic of Singapore Yacht Club (RSYC)", "Raffles Marina", "ONE°15 Marina Sentosa Cove"],
+                "note": "Despite sitting beside the world's busiest shipping lane, Singapore's Southern Islands host >250 species of hard corals (~1/3 of Earth's total!). Cyrene Reef (Terumbu Pandan), a submerged staghorn-coral & seagrass patch reef between Jurong Island and Pulau Bukom, remains a restricted biodiversity jewel.",
+            },
+            "sites": dive_sites_out,
+            "centers": dive_centers_out,
+        },
         "wonders": wonders_list,
     })
 

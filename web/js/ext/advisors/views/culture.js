@@ -10,11 +10,18 @@ import { frameBox, focusPoint } from "../core/frame.js";
 
 const KIND = {
   natural: { label: "Nature", color: "#6aa84f" },
+  diving: { label: "Diving", color: "#2fa4b8" },
   university: { label: "Universities", color: "#4a86d6" },
   landmark: { label: "Landmarks", color: "#e0b54c" },
 };
 const kindGroup = (k) => (k === "coastal" || k === "recreation" ? "natural" : k);
-const RULE_TITLE = { national_park: "National parks", park_unit: "Nature monuments", research_university: "Research universities", landmark: "UNESCO & landmarks" };
+const RULE_TITLE = {
+  national_park: "National parks",
+  park_unit: "Nature monuments",
+  dive_site: "Scuba diving & coral reefs",
+  research_university: "Research universities",
+  landmark: "UNESCO & landmarks",
+};
 const DIS_COLOR = { hurricane: "#4f9ad6", flood: "#2fa4b8", fire: "#e8774a", severe_storm: "#9a7bc9", winter: "#c9dcef", other: "#9a9aa8" };
 
 export async function mount(ctx) {
@@ -38,7 +45,7 @@ export async function mount(ctx) {
   el.appendChild(tileEl);
   const drawTiles = (dis) => {
     tileEl.innerHTML = tiles([
-      { label: "Wonders", value: int(wonders.length), sub: (() => { const byRule = (...ids) => wonders.filter((w) => ids.includes(w.rule)).length; return `${byRule("national_park", "park_unit")} parks & nature · ${byRule("research_university")} unis · ${byRule("landmark")} landmarks`; })() },
+      { label: "Wonders", value: int(wonders.length), sub: (() => { const byRule = (...ids) => wonders.filter((w) => ids.includes(w.rule)).length; return `${byRule("national_park", "park_unit")} parks · ${byRule("dive_site")} dive reefs · ${byRule("research_university")} unis · ${byRule("landmark")} landmarks`; })() },
       { label: "Park visits", value: count3(won?.national?.park_visits), sub: `10 nature sites, ${won?.national?.park_visits_year || ""}` },
       dis?.noaa?.national
         ? { label: "Weather & haze", value: int(dis.noaa.national.events), sub: `${dis.noaa.years?.join("–") || ""} · ${money(dis.noaa.national.cost_usd)}` }
@@ -69,7 +76,7 @@ export async function mount(ctx) {
     onClick: (b) => flyTo(b.it),
   });
   if (won && wonders.length) {
-    const wBody = section(el, { title: "Wonders", kicker: "Each chosen by a published rule", note: "Hover a wonder to find it on the map; click to fly there. Singapore's UNESCO Botanic Gardens & nature reserves, all 6 Autonomous Universities, and 16 iconic landmarks & hawker heritage monuments." });
+    const wBody = section(el, { title: "Wonders", kicker: "Each chosen by a published rule", note: "Hover a wonder to find it on the map; click to fly there. Includes Singapore's UNESCO Botanic Gardens & nature reserves, 7 Southern Islands scuba dive reefs, all 6 Autonomous Universities, and 16 iconic landmarks." });
     let kind = "all";
     segmented(wBody, {
       label: "Kind", value: kind,
@@ -103,8 +110,84 @@ export async function mount(ctx) {
       bubbles.set(vis.filter((w) => fin(w.x) && fin(w.y)).map((w) => ({ key: w.key, x: w.x, y: w.y, value: 1, color: KIND[kindGroup(w.kind)]?.color || "#ccc", it: w })), { vMax: 1 });
     }
     drawWonders();
-    wBody.insertAdjacentHTML("beforeend", `<p class="adv-note">Map markers: <i class="dot" style="background:${KIND.natural.color}"></i>nature · <i class="dot" style="background:${KIND.university.color}"></i>university · <i class="dot" style="background:${KIND.landmark.color}"></i>landmark.</p>`);
+    wBody.insertAdjacentHTML("beforeend", `<p class="adv-note">Map markers: <i class="dot" style="background:${KIND.natural.color}"></i>nature · <i class="dot" style="background:${KIND.diving.color}"></i>diving · <i class="dot" style="background:${KIND.university.color}"></i>university · <i class="dot" style="background:${KIND.landmark.color}"></i>landmark.</p>`);
   } else el.insertAdjacentHTML("beforeend", `<p class="adv-empty pad">wonders.json is not built.</p>`);
+
+  // --- scuba diving & coral reefs (Southern Islands + local dive centres) ---------------------------------------
+  const diving = won?.diving;
+  if (diving && (diving.sites?.length || diving.centers?.length)) {
+    const cond = diving.conditions || {};
+    const dBody = section(el, {
+      title: "Scuba Diving & Coral Reefs",
+      kicker: "Southern Islands · Macro & Reef Culture",
+      note: "Singapore's Southern Islands host a surprisingly vibrant muck-and-macro diving community right beside one of Earth's busiest shipping lanes. Hover any dive site or dive centre to locate it on the map; click to fly there.",
+    });
+    dBody.insertAdjacentHTML("beforeend", tiles([
+      { label: "Water temp", value: cond.water_temp || "28–31°C", sub: "warm year-round (3mm / rash)" },
+      { label: "Visibility", value: cond.visibility || "2–5 m", sub: cond.visibility_note || "macro torch paradise" },
+      { label: "Dive sites", value: int((diving.sites || []).length), sub: `${int((diving.centers || []).length)} featured dive centres`, color: KIND.diving.color },
+    ]));
+
+    if (diving.sites?.length) {
+      dBody.insertAdjacentHTML("beforeend", `<h4 class="adv-h4">Southern Islands dive sites</h4>`);
+      const sGrid = mk("div", "adv-facts");
+      sGrid.style.gridTemplateColumns = "1fr";
+      sGrid.style.setProperty("--adv", KIND.diving.color);
+      dBody.appendChild(sGrid);
+      sGrid.innerHTML = diving.sites.map((s, i) => `
+        <button type="button" class="adv-fact-card" data-ds="${i}">
+          <span class="adv-fact-top"><span class="adv-fact-tag">${esc(s.level)}</span><span class="adv-fact-src">Depth ${esc(s.depth_m)} · Vis ${esc(s.visibility)}</span></span>
+          <span class="adv-fact-title"><i class="dot" style="background:${KIND.diving.color}"></i>${esc(s.name)}</span>
+          <span class="adv-fact-detail">${esc(s.highlights)}</span>
+        </button>
+      `).join("");
+      sGrid.addEventListener("pointerover", (e) => {
+        const b = e.target.closest("[data-ds]");
+        if (!b) return;
+        const r = diving.sites[+b.dataset.ds];
+        link.hover(r ? { cells: new Set(r.cell != null ? [r.cell] : []), label: `🤿 ${r.short || r.name} (${r.depth_m})` } : null);
+        bubbles.setHot(r ? r.id : null);
+      });
+      sGrid.addEventListener("pointerleave", () => { link.hover(null); bubbles.setHot(null); });
+      sGrid.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-ds]");
+        if (b) flyTo(diving.sites[+b.dataset.ds]);
+      });
+    }
+
+    if (diving.centers?.length) {
+      dBody.insertAdjacentHTML("beforeend", `<h4 class="adv-h4">Singapore dive centres &amp; boat operators</h4>`);
+      const cGrid = mk("div", "adv-facts");
+      cGrid.style.gridTemplateColumns = "1fr";
+      cGrid.style.setProperty("--adv", KIND.diving.color);
+      dBody.appendChild(cGrid);
+      cGrid.innerHTML = diving.centers.map((c, i) => `
+        <button type="button" class="adv-fact-card" data-dc="${i}">
+          <span class="adv-fact-top"><span class="adv-fact-tag">${esc(c.agency)}</span><span class="adv-fact-src">⚓ ${esc(c.base)}</span></span>
+          <span class="adv-fact-title">${esc(c.name)}</span>
+          <span class="adv-fact-detail">${esc(c.focus)}</span>
+        </button>
+      `).join("");
+      cGrid.addEventListener("pointerover", (e) => {
+        const b = e.target.closest("[data-dc]");
+        if (!b) return;
+        const r = diving.centers[+b.dataset.dc];
+        link.hover(r ? { cells: new Set(r.cell != null ? [r.cell] : []), label: `⚓ ${r.name} · ${r.base}` } : null);
+      });
+      cGrid.addEventListener("pointerleave", () => link.hover(null));
+      cGrid.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-dc]");
+        if (b) flyTo(diving.centers[+b.dataset.dc]);
+      });
+    }
+
+    if (cond.marinas?.length) {
+      dBody.insertAdjacentHTML("beforeend", `<p class="adv-note"><b>Common boat departures:</b> ${esc(cond.marinas.join(" · "))}.</p>`);
+    }
+    if (cond.note) {
+      dBody.insertAdjacentHTML("beforeend", `<p class="adv-callout">${esc(cond.note)}</p>`);
+    }
+  }
   function flyTo(w) {
     if (!w) return;
     if (w.cells && w.cells.length > 2) {
@@ -336,6 +419,7 @@ export async function mount(ctx) {
 function metricText(w) {
   const m = w.metrics || {};
   if (w.kind === "university") return fin(m.rd_usd) ? `${money(m.rd_usd)} R&D` : "–";
+  if (w.kind === "diving") return m.depth_m ? `${m.depth_m} · ${m.level || "reef"}` : "dive site";
   if (kindGroup(w.kind) === "natural") return fin(m.visits) ? `${count3(m.visits)} visits` : "–";
   if (fin(m.visits)) return `${count3(m.visits)} visits`;
   return fin(m.designated) ? `since ${m.designated}` : "landmark";
