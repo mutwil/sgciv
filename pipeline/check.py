@@ -82,10 +82,11 @@ def main(web_dir: Path = WEB_DATA) -> int:
     lenses = docs.get("lenses.json") or {}
     l_list = lenses.get("lenses", [])
     bad_l = [l["id"] for l in l_list if len(l["values"]) != n]
-    if bad_l:
-        fail(f"lenses.json: bad length for {bad_l}")
+    const_l = [l["id"] for l in l_list if len({v for v in l["values"] if v is not None}) <= 1]
+    if bad_l or const_l:
+        fail(f"lenses.json: bad length={bad_l}, constant/empty={const_l}")
     else:
-        ok(f"lenses.json: {len(l_list)} lenses across {len(lenses.get('groups', []))} groups")
+        ok(f"lenses.json: {len(l_list)} non-constant lenses across {len(lenses.get('groups', []))} groups")
 
     dens = next((l for l in l_list if l["id"] == "density"), None)
     w_int = json.loads((INTERIM / "_world.json").read_text())["data"] if (INTERIM / "_world.json").exists() else None

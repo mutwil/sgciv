@@ -237,12 +237,17 @@ class SingStatAreas(Source):
             tot = int(round(cm.get("Total", 0)))
             if tot <= 0:
                 continue
-            eng = int(round(cm.get("English", 0)))
-            man = int(round(cm.get("Mandarin", 0)))
-            dia = int(round(cm.get("Chinese Dialects", 0)))
-            mal = int(round(cm.get("Malay", 0)))
-            ind = int(round(cm.get("Indian Languages", 0) or cm.get("Tamil", 0)))
-            oth = max(0, tot - eng - man - dia - mal - ind)
+            def _lang(*keys):
+                for k in keys:
+                    if k in cm and cm[k] > 0:
+                        return int(round(cm[k]))
+                return 0
+            eng = _lang("English :: Total", "English :: Total1/", "English")
+            man = _lang("Mandarin :: Total1/", "Mandarin :: Total", "Mandarin")
+            dia = _lang("Chinese Dialects :: Total1/", "Chinese Dialects :: Total", "Chinese Dialects")
+            mal = _lang("Malay :: Total1/", "Malay :: Total", "Malay")
+            ind = _lang("Indian Languages :: Total", "Indian Languages :: Total1/", "Indian Languages", "Tamil")
+            oth = _lang("Other Languages :: Total1/", "Other Languages :: Total") or max(0, tot - eng - man - dia - mal - ind)
             language[code] = {
                 "total": tot, "english": eng, "mandarin": man, "dialects": dia, "malay": mal, "indian": ind, "other": oth,
                 "english_share": round(eng / tot, 4),
@@ -453,7 +458,7 @@ class SingStatAreas(Source):
             tot = int(round(cm.get("Total1/", 0) or cm.get("Total", 0)))
             if tot <= 0:
                 continue
-            hdb = int(round(cm.get("HDB Dwellings", 0)))
+            hdb = int(round(cm.get("HDB Dwellings :: Total", 0) or cm.get("HDB Dwellings :: Total1/", 0) or cm.get("HDB Dwellings", 0)))
             condo = int(round(cm.get("Condominium & Other Apartments", 0)))
             landed = int(round(cm.get("Landed Properties", 0)))
             dwelling[code] = {
